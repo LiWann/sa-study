@@ -1,0 +1,14 @@
+Z3 version 4.13.4 - 64 bit
+$ z3 limit.smt2
+unknown
+(:reason-unknown "max. resource limit exceeded")
+sat
+(
+  (define-fun x () Int
+    4)
+  (define-fun y () Int
+    3)
+)
+$ z3 nat.smt2
+unknown
+(:reason-unknown "timeout")

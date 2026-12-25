@@ -1,0 +1,10 @@
+var x:int,y:int;
+begin
+  if brandom then
+    x = 0;
+    y = 0;
+  else
+    x = 2;
+    y = 2;
+  endif;
+end

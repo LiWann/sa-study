@@ -1,0 +1,8 @@
+(set-option :timeout 3500)
+(declare-fun IsNat (Int) Bool)
+(assert (IsNat 1))
+(assert (not (IsNat 0)))
+(assert (forall ((x Int)) (=> (IsNat x) (IsNat (+ x 1)))))
+(assert (forall ((x Int)) (=> (not (IsNat x)) (not (IsNat (- x 1))))))
+(check-sat)
+(get-info :reason-unknown)

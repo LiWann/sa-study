@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="690" height="525" viewBox="0 0 690 525" role="img" aria-labelledby="headline caption">
+<title id="headline">按符号展开的递归调用图</title>
+<desc id="caption">负输入向上加一，抵达零后返回正，未抵达零则从 A 递归。正输入相反，从 B 递归。零输入保持零。图中只标出可达的匹配返回边。</desc>
+<defs>
+ <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#37657b"/></marker>
+ <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a7510e"/></marker>
+ <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#04735e"/></marker>
+</defs>
+<rect width="690" height="525" fill="#f4f8fa" rx="14"/>
+<g fill="#fff" stroke="#90adbc" stroke-width="1.6">
+ <rect x="75" y="9" width="172" height="38" rx="10"/><rect x="443" y="9" width="172" height="38" rx="10"/>
+ <rect x="84" y="95" width="154" height="44" rx="10"/><rect x="282" y="95" width="126" height="44" rx="10"/><rect x="452" y="95" width="154" height="44" rx="10"/>
+ <rect x="84" y="178" width="154" height="44" rx="10"/><rect x="452" y="178" width="154" height="44" rx="10"/>
+ <rect x="84" y="270" width="154" height="44" rx="10"/><rect x="282" y="270" width="126" height="44" rx="10"/><rect x="452" y="270" width="154" height="44" rx="10"/>
+ <g fill="#d9f2e9" stroke="#70b3a7"><rect x="84" y="370" width="154" height="44" rx="10"/><rect x="282" y="370" width="126" height="44" rx="10"/><rect x="452" y="370" width="154" height="44" rx="10"/></g>
+ <rect x="75" y="467" width="172" height="38" rx="10"/><rect x="443" y="467" width="172" height="38" rx="10"/>
+</g>
+<g fill="none" stroke="#37657b" stroke-width="2.3" marker-end="url(#a)">
+ <path d="M161 139V176"/><path d="M529 139V176"/><path d="M345 139V268"/>
+ <path d="M161 222V268"/><path d="M529 222V268"/>
+ <path d="M161 314V368"/><path d="M345 314V368"/><path d="M529 314V368"/>
+ <g stroke="#a7510e" marker-end="url(#c)">
+ <path d="M161 47V93"/><path d="M529 47V93"/>
+ <path d="M84 200H21V117H82"/><path d="M606 200H669V117H608"/>
+ </g>
+ <g stroke="#04735e" marker-end="url(#r)">
+ <path d="M161 414V465"/><path d="M529 414V465"/>
+ <path d="M84 399H21V354H100V368"/><path d="M606 399H669V354H590V368"/>
+ </g>
+</g>
+<g font-family="system-ui,PingFang SC,sans-serif" font-size="19" text-anchor="middle" fill="#173b50">
+ <text x="161" y="35">z &lt; 0 调 f</text><text x="529" y="35">y &gt; 0 调 f</text>
+ <text x="161" y="124">入口 E−</text><text x="345" y="124">入口 E0</text><text x="529" y="124">入口 E+</text>
+ <text x="161" y="207">x ← x + 1</text><text x="529" y="207">x ← x − 1</text>
+ <text x="161" y="299">x ← 2026</text><text x="345" y="299">x ← 0</text><text x="529" y="299">x ← −2026</text>
+ <text x="161" y="399">返回 R+</text><text x="345" y="399">返回 R0</text><text x="529" y="399">返回 R−</text>
+ <text x="161" y="493">z 得到正数</text><text x="529" y="493">y 得到负数</text>
+ <g font-size="17"><text x="204" y="251">到零</text><text x="573" y="251">到零</text></g>
+ <g fill="#a7510e" font-weight="600" font-size="17">
+ <text x="188" y="77">(Z</text><text x="556" y="77">(Y</text>
+ <text x="52" y="155">仍负</text><text x="52" y="179">(A</text><text x="638" y="155">仍正</text><text x="638" y="179">(B</text></g>
+ <g fill="#04735e" font-weight="600" font-size="17"><text x="188" y="447">)Z</text><text x="556" y="447">)Y</text><text x="52" y="384">)A</text><text x="638" y="384">)B</text></g>
+ <text x="345" y="35" font-size="16" fill="#a7510e">开括号为调用</text><text x="345" y="492" font-size="16" fill="#04735e">闭括号为返回</text>
+</g></svg>

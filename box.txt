@@ -1,0 +1,15 @@
+Annotated program after forward analysis
+var x : int, y : int;
+begin
+  /* (L2 C5) top */
+  if brandom then
+     /* (L3 C17) top */
+     x = 0; /* (L4 C10) [|x=0|] */
+     y = 0; /* (L5 C10) [|x=0; y=0|] */
+  else
+    /* (L6 C6) top */
+    x = 2; /* (L7 C10) [|x-2=0|] */
+    y = 2; /* (L8 C10) [|x-2=0; y-2=0|] */
+  endif; /* (L9 C8) [|x>=0; -x+2>=0; y>=0; -y+2>=0|] */
+end
+

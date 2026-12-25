@@ -27,7 +27,7 @@ const pages=[['home','map','学习路线'],['practice','edit','专项练习'],['
 const route=()=>location.hash.slice(1).split('/')
 function nav(){
  let p=route()[0]||'home'
- $('header').innerHTML=`<div class="wrap head">${link('<img src="cat.svg" width="39" alt="">软分复习室','home','logo')}<nav>${pages.map(([url,i,t])=>link(ic(i)+t,url,p===url||(p==='lesson'&&url==='home')?'active':'')).join('')}</nav>${link(ic('mark',17)+'错题本 <b>'+st.wrong.length+'</b>','wrong','wrong '+(p==='wrong'?'selected':''))}</div>`
+ $('header').innerHTML=`<div class="wrap head">${link('<img src="cat.svg" width="39" alt="">软分复习室','home','logo')}<nav>${pages.map(([url,i,t])=>link(ic(i)+t,url,p===url||(p==='originals'&&url==='practice')||(p==='lesson'&&url==='home')?'active':'')).join('')}</nav>${link(ic('mark',17)+'错题本 <b>'+st.wrong.length+'</b>','wrong','wrong '+(p==='wrong'?'selected':''))}</div>`
 }
 const getIds=()=>st.fast?priority:lessons.slice(1).map(l=>l.id)
 const nextId=()=>getIds().find(n=>!st.done.includes(n))||getIds()[0]
@@ -40,10 +40,10 @@ function range(){
  <p>网站中的“重点”和时长是复习建议。老师在第 01 讲第 38–40 页列出了三类课程内容。下面按这些主题对应到各份 PDF。分值来自考试通知。</p>
  <div class="mapping"><b>第 01–02 讲 · 共同基础</b><p>近似、程序表示和控制流图。建议先看，给后面的两种分析打基础。</p>
  <b>第 03–11 讲 · 抽象解释主体，约 60 分板块</b><p>03–06 数据流、半格、区间、抽象解释理论。07–08 过程间分析。09–11 指针、控制流与稀疏分析。</p>
- <b>第 12–14 讲 · 约束求解主体，约 30 分板块</b><p>12 SAT，13 SMT，14 符号执行。第 14 讲只复习 PDF 第 2–42 页。</p>
+ <b>第 12–14 讲 · 约束求解主体，约 30 分板块</b><p>12 SAT，13 SMT，14 符号执行。第 14 讲核心范围为 PDF 第 2–42 页，原题库另列第 56 页作业供选读。</p>
  <b>第 15–16 讲 · 与抽象解释一起复习</b><p>15 符号抽象用 SMT 求最佳抽象，连接两部分。16 关系抽象讲仿射关系和八边形。通知未单列这两讲的分值归属。</p>
  <b>第 17–18 讲 · 程序合成与缺陷定位，合计约 10 分</b><p>17 只学习枚举法及所需的语法、规约和剪枝。18 复习切片、可疑度和调试方法。</p></div>
- <p class="note">已排除第 14 讲从第 43 页开始的霍尔逻辑部分和第 17 讲的非枚举合成方法。其他未讲内容没有完整清单，以课堂通知为准。页码按 PDF 文件顺序计。</p>
+ <p class="note">已排除第 14 讲第 43–55 页的霍尔逻辑部分和第 17 讲的非枚举合成方法。其他未讲内容没有完整清单，以课堂通知为准。页码按 PDF 文件顺序计。</p>
  ${btn('知道了','close','primary')}`
  $('#modal').showModal()
 }
@@ -55,7 +55,7 @@ function home(){
  <div class="kicker">${ic('flag',17)} 零基础冲刺计划</div>
  <h1>软件分析期末复习</h1>
  <p>18 讲核心知识 <i></i> 54 道基础题 <i></i> 35 道综合题</p>
- <div class="actions">${link(ic('play',16)+(st.done.length===18?'重新复习':st.last||st.done.length?'继续学习':'开始学习'),'lesson/'+first,'primary')}${btn(ic('book',18)+'考试范围','range','light')}</div>
+ <div class="actions">${link(ic('play',16)+(st.done.length===18?'重新复习':st.last||st.done.length?'继续学习':'开始学习'),'lesson/'+first,'primary')}${link(ic('book',18)+'课件原题','originals','light')}${btn('考试范围','range','light')}</div>
  </div></div>
  <div class="layout"><section><div class="between routebar"><h2>学习路线</h2><div class="tabs">${btn('全部 18 讲','all',st.fast?'':'sel')}${btn('冲刺 12 讲','fast',st.fast?'sel':'')}</div></div>
  ${st.fast?'<div class="hint">先学共同基础和核心计算，再做约束求解与应用。预计 '+mins(priority)+' 分钟，不含进阶推导和做题。冲刺路线未覆盖全部考点。</div>':''}
@@ -67,7 +67,7 @@ function home(){
  }).join('')}
  <div class="footnote">第 01–02 讲为共同基础。第 15 讲连接两种方法，第 16 讲侧重抽象域。目录按主题分组，完整路线按课件编号学习。${btn('查看分组依据','range','plain')}</div>
  </section>
- <aside><section class="panel widget"><h3>${ic('chart',21)}学习进度</h3><div class="meters">
+ <aside><section class="panel widget workbox"><h3>${ic('edit',20)}老师的例题与作业</h3><p>按课件页码找原题，展开核对每一步。</p><div class="actions">${link('全部 '+originals.length+' 组','originals','textlink')}${link('只看作业 →','originals/0/1','textlink')}</div></section><section class="panel widget"><h3>${ic('chart',21)}学习进度</h3><div class="meters">
  <div class="donut" style="--p:${pct}%"><strong>${pct}<small>%</small></strong></div><div class="counts"><div>已学课程 <b>${st.done.length} <span>/ 18</span></b></div><div>已做练习 <b>${bank.filter(q=>st.grades[q.idx]!==undefined).length} <span>/ 54</span></b></div></div></div></section>
  <section class="panel widget"><h3>${ic('pie',20)}考试分值分布</h3><div class="bar"><i></i><i></i><i></i></div>
  ${groups.map((g,i)=>`<div class="dist c${i}"><i></i>${g.name}<b>约 ${g.points} 分</b></div>`).join('')}
@@ -83,15 +83,15 @@ function lessonPage(id){
  const l=lessons[id];st.last=id;save()
  let ids=getIds().includes(id)?getIds():allIds, next=ids[ids.indexOf(id)+1]
  return `<div class="crumb">${link('学习路线','home')} / ${groups[partOf(id)].name} / ${toName(id)}</div>
- <div class="layout read"><article class="panel content"><div class="meta">第 ${pad(id)} 讲　 ·　基础阅读约 ${l.minutes} 分钟</div><h1>${l.title}</h1><p class="lead">${l.lead}</p><div class="actions shortcuts">${btn('分步例题','jump:demo','ghost')}${btn('进阶推导与综合题','jump:deep','ghost')}${btn('随堂练习','jump:test','ghost')}</div>
+ <div class="layout read"><article class="panel content"><div class="meta">第 ${pad(id)} 讲　 ·　基础阅读约 ${l.minutes} 分钟</div><h1>${l.title}</h1><p class="lead">${l.lead}</p><div class="actions shortcuts">${link('课件原题与作业 '+originals.filter(o=>o.id===id).length,sheetLink(id),'primary')}${btn('分步例题','jump:demo','ghost')}${btn('进阶推导与综合题','jump:deep','ghost')}${btn('随堂练习','jump:test','ghost')}</div>
  ${id===1?basics:''}${id===3?matrix:''}${lab(id)}
  ${id===15||id===16?'<p class="hint">建议先学第 06 讲'+(id===15?'和第 13 讲。这一讲连接抽象解释与约束求解。':'。本讲按抽象解释复习，考试通知未单列其分值。')+'</p>':''}
  ${l.parts.map(([h,a,f,b],i)=>`<section id="part${i}"><h2>${h}</h2><p>${esc(a)}</p>${f?'<div class="formula">'+esc(f)+'</div>':''}${b?'<p>'+esc(b)+'</p>':''}</section>`).join('')}
  <div class="note"><b>答题提醒</b><br>${esc(l.tip)}</div><section class="demo" id="demo">${demo(id)}</section>
- ${advanced(id)}<h2 id="test">随堂练习</h2><p class="sub">先独立作答，再核对解析。做错的题会自动进错题本。</p>
+ <div class="srcjump">${link('对照本讲 PDF，查看原题与分步解答 →',sheetLink(id),'textlink')}</div>${advanced(id)}<h2 id="test">随堂练习</h2><p class="sub">先独立作答，再核对解析。做错的题会自动进错题本。</p>
  ${bank.filter(q=>q.id===id).map(q=>card(q)).join('')}
  <div class="actions end">${btn(st.done.includes(id)?ic('tick')+' 已学完，撤销标记':'标记本讲已学完','done:'+id,'ghost')}${btn(next?'学完并进入第 '+pad(next)+' 讲':'学完并返回路线','finish:'+id+':'+(next||0),'primary')}</div></article>
- <aside><div class="panel widget sticky"><h3>${ic('book')}本讲目录</h3><div class="toc">${l.parts.map((p,i)=>btn(p[0].split('｜')[0],'jump:part'+i,'tocitem')).join('')}${btn('分步例题','jump:demo','tocitem')}${btn('进阶推导与综合题','jump:deep','tocitem')}${btn('随堂练习','jump:test','tocitem')}</div><p class="source">原课件 slides${pad(id)}<br>PDF 第 ${l.ref} 页</p>${link('返回学习路线','home','textlink')}</div></aside></div>`
+ <aside><div class="panel widget sticky"><h3>${ic('book')}本讲目录</h3><div class="toc">${l.parts.map((p,i)=>btn(p[0].split('｜')[0],'jump:part'+i,'tocitem')).join('')}${link('课件原题与作业',sheetLink(id),'tocitem')}${btn('分步例题','jump:demo','tocitem')}${btn('进阶推导与综合题','jump:deep','tocitem')}${btn('随堂练习','jump:test','tocitem')}</div><p class="source">原课件 slides${pad(id)}<br>PDF 第 ${l.ref} 页</p>${link('返回学习路线','home','textlink')}</div></aside></div>`
 }
 function normalize(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/\s/g,'').replace(/。$/,'')}
 function correct(q,v){return q.a.split(';').some(a=>normalize(a)===normalize(v))}
@@ -126,7 +126,7 @@ function practice(wrong=false){
  let items=hard?difficult:wrong?st.wrong.map(id=>questions.find(q=>q.idx===id)):bank
  let list=items.filter(q=>(fGroup<0||partOf(q.id)===fGroup)&&(!fId||q.id===fId)&&(hard||fType<0||q.k===fType))
  return `<div class="narrow">${heading(wrong?'错题本':'专项练习',wrong?'重新作答正确后，题目会自动移出。':hard?'按课件作业和变式练习。建议先独立推导，再展开答案。综合题自记掌握情况，不计入基础题或模拟卷成绩。':'每讲 3 道基础题。掌握概念后，再做综合题练习推导和证明。')}
- ${wrong?'':'<div class="practicebar"><div class="tabs">'+link('基础题 54','practice',hard?'':'sel')+link('综合题 35','practice/advanced',hard?'sel':'')+'</div>'+(hard?'<small>已掌握 '+st.mastered.length+' / 35</small>':'')+'</div>'}
+ ${wrong?'':'<div class="practicebar"><div class="tabs">'+link('基础题 54','practice',hard?'':'sel')+link('综合题 35','practice/advanced',hard?'sel':'')+link('课件原题 '+originals.length,'originals')+'</div>'+(hard?'<small>已掌握 '+st.mastered.length+' / 35</small>':'')+'</div>'}
  <div class="filters">${select('group','选择板块',opt(-1,'全部板块',fGroup)+groups.map((g,i)=>opt(i,g.name,fGroup)).join(''))}
  ${select('unit','选择课件',opt(0,'全部课件',fId)+lessons.slice(1).filter(l=>fGroup<0||partOf(l.id)===fGroup).map(l=>opt(l.id,pad(l.id)+' '+l.title,fId)).join(''))}
  ${hard?'':select('type','选择题型',opt(-1,'全部题型',fType)+types.map((t,i)=>opt(i,t,fType)).join(''))}<small>共 ${list.length} 题</small></div>
@@ -171,7 +171,7 @@ function matches(key){return cheats.map(([t,a,n],i)=>(t+a+lessons[n].title).toLo
 function render(top=false){
  let [p,n]=route();nav()
  if($('#modal').open)$('#modal').close()
- let html=p==='lesson'&&lessons[+n]?lessonPage(+n):p==='practice'||p==='wrong'?practice(p==='wrong'):p==='exam'?examPage():p==='quick'?quick():home()
+ let html=p==='lesson'&&lessons[+n]?lessonPage(+n):p==='practice'||p==='wrong'?practice(p==='wrong'):p==='originals'?originalPage():p==='exam'?examPage():p==='quick'?quick():home()
  $('main').innerHTML=html
  $('footer').innerHTML=`<div class="wrap">${persist?'进度保存在当前浏览器，不跨设备同步。':'浏览器未开放本地存储，进度仅在本次打开时有效。'} ${btn('考试范围与课件对照','range','plain')}</div>`
  document.title=($('main h1')?.textContent||'学习路线')+' · 软分复习室'
@@ -190,6 +190,8 @@ document.addEventListener('click',ev=>{
  const b=ev.target.closest('[data-act]');if(!b)return
  const [a,x,y]=b.dataset.act.split(':'),n=+x,q=questions.find(t=>t.idx===x),e=st.exam
  switch(a){
+ case 'srcopen':case 'srcclose':document.querySelectorAll('.sourcecard details').forEach(d=>d.open=a==='srcopen');return
+ case 'srctop':window.scrollTo(0,0);return
  case 'walk':$('.lab').innerHTML=walk(+route()[1],n);return
  case 'master':{
  let was=st.mastered.includes(x)
@@ -233,6 +235,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{
  let el=ev.target,id=el.dataset.q
  if(el.id==='trial'){let host=$('.lab'),tmp=document.createElement('div');tmp.innerHTML=simulate(+route()[1],+el.value);host.querySelector('strong').textContent=el.value;for(let sel of ['.formula','.live'])host.querySelector(sel).innerHTML=tmp.querySelector(sel).innerHTML;return}
+ if(el.id==='origsearch'){$('#origmatches').innerHTML=originalMatches(el.value);return}
  if(el.id==='lookup'){$('#matches').innerHTML=matches(el.value);return}
  if(!id)return
  if(el.type==='radio')el.closest('.choices').querySelectorAll('label').forEach(l=>l.classList.toggle('chosen',l.contains(el)))
@@ -243,6 +246,7 @@ document.addEventListener('input',ev=>{
 })
 document.addEventListener('change',ev=>{
  let el=ev.target;if(el.tagName!=='SELECT')return
+ if(el.id==='origunit'){location.hash=sheetLink(+el.value,origFilter()[1]);return}
  if(el.id==='group'){fGroup=+el.value;fId=0}
  if(el.id==='unit')fId=+el.value
  if(el.id==='type')fType=+el.value
