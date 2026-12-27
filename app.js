@@ -72,7 +72,7 @@ function home(){
  <section class="panel widget"><h3>${ic('pie',20)}考试分值分布</h3><div class="bar"><i></i><i></i><i></i></div>
  ${groups.map((g,i)=>`<div class="dist c${i}"><i></i>${g.name}<b>约 ${g.points} 分</b></div>`).join('')}
  </section>
- <section class="panel widget sheet"><h3>${ic('exam')}A4 双面速查表</h3><p>正面查数据流和抽象解释，背面查约束求解、关系抽象与应用。</p><a class="textlink" target="_blank" href="cheatsheet.pdf?v=bw1227">打开双面黑白版</a></section><section class="panel widget tip"><h3>${ic('flag')}怎样复习到能独立做题</h3><p>先跟图走一遍，再合上解答自己讲。做对以后换个条件，检查推导是否还成立。</p><p>第一轮把 18 讲走完。第二轮对照原题独立重算。最后用两套模拟卷找失分点。</p>${link('查看 18 讲自查表','recall','textlink')}</section></aside></div>`
+ <section class="panel widget sheet"><h3>${ic('exam')}A4 双面速查表</h3><p>正面查数据流和过程间分析。背面左、中栏继续看原题推导，右栏查选择和填空。</p><a class="textlink" target="_blank" href="cheatsheet.pdf?v=dense1227">打开原题推导版</a></section><section class="panel widget tip"><h3>${ic('flag')}怎样复习到能独立做题</h3><p>先跟图走一遍，再合上解答自己讲。做对以后换个条件，检查推导是否还成立。</p><p>第一轮把 18 讲走完。第二轮对照原题独立重算。最后用两套模拟卷找失分点。</p>${link('查看 18 讲自查表','recall','textlink')}</section></aside></div>`
 }
 const matrix=`<div class="tablebox"><table><thead><tr><th>问题</th><th>集合里放什么</th><th>方向</th><th>合并</th></tr></thead><tbody>${[['可达定值','赋值编号','正向','并 ∪'],['可用表达式','表达式','正向','交 ∩'],['活跃变量','变量名','反向','并 ∪'],['繁忙表达式','表达式','反向','交 ∩']].map(a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
 function demo(id){
@@ -166,7 +166,7 @@ const cheats=[
 ['RSY 与关系抽象','RSY 从 ⊥ 开始，寻找当前摘要以外的真实输出，并入其抽象，直到 UNSAT。\n八边形形式 ±x±y≤c。沿路径相加，负环判空，整数 2x≤3 收紧到 x≤1。',15],
 ['枚举与剪枝','自顶向下展开空位，自底向上组合完整小程序。可观察等价只对当前测试有效。所有补全都不可能成功时，才能剪去整个分支。',17],
 ['可疑度与差异调试','F=ef+nf，P=ep+np。ef、ep 分别是覆盖这行的失败、通过测试数。\nOchiai = ef / √(F × (ef+ep))\nJaccard = ef / (F+ep)\nTarantula = (ef/F) / (ef/F + ep/P)\nddmin 的 1-极小指单删任何一项都不能再保持失败。',18]]
-function quick(){return `<div class="narrow">${heading('考前速查','用关键词查公式、易错点和问答题写法。')}<div class="printbar"><b>A4 双面速查表</b><p>共两页。按 A4 纵向、实际大小、双面长边翻转打印。</p><div class="actions"><a class="primary" target="_blank" href="cheatsheet.pdf?v=bw1227">打开黑白打印版 PDF</a><a class="ghost" download href="cheatsheet.tex?v=bw1227">下载 LaTeX 源文件</a></div></div><label class="search">${ic('search')}<input type="search" id="lookup" placeholder="搜索公式或概念，如加宽、SAT、支配…"></label><section id="matches">${matches('')}</section></div>`}
+function quick(){return `<div class="narrow">${heading('考前速查','用关键词查公式、易错点和问答题写法。')}<div class="printbar"><b>A4 双面速查表</b><p>黑白两页，正文约 7 磅。按 A4 纵向、实际大小、双面长边翻转打印。</p><div class="actions"><a class="primary" target="_blank" href="cheatsheet.pdf?v=dense1227">打开原题推导版 PDF</a><a class="ghost" download href="cheatsheet.tex?v=dense1227">下载 LaTeX 源文件</a></div></div><label class="search">${ic('search')}<input type="search" id="lookup" placeholder="搜索公式或概念，如加宽、SAT、支配…"></label><section id="matches">${matches('')}</section></div>`}
 function matches(key){return cheats.map(([t,a,n],i)=>(t+a+lessons[n].title).toLowerCase().includes(key.trim().toLowerCase())?`<div class="card cheat"><h3>${t}</h3>${i===0?matrix:''}<p>${esc(a)}</p>${lessonLink(n)}${[6,7,12].includes(i)?'　'+lessonLink(n+(i===6?-1:1)):''}</div>`:'').join('')||'<p>没有找到这个词，可以试试课件中的简称。</p>'}
 function render(top=false){
  Studio.stop();let [p,n]=route();nav()
