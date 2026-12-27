@@ -27,9 +27,9 @@ const pages=[['home','map','学习路线'],['practice','edit','专项练习'],['
 const route=()=>location.hash.slice(1).split('/')
 function nav(){
  let p=route()[0]||'home'
- $('header').innerHTML=`<div class="wrap head">${link('<img src="cat.svg" width="39" alt="">软分复习室','home','logo')}<nav>${pages.map(([url,i,t])=>link(ic(i)+t,url,p===url||(p==='originals'&&url==='practice')||(p==='lesson'&&url==='home')?'active':'')).join('')}</nav>${link(ic('mark',17)+'错题本 <b>'+st.wrong.length+'</b>','wrong','wrong '+(p==='wrong'?'selected':''))}</div>`
+ $('header').innerHTML=`<div class="wrap head">${link('<img src="cat.svg" width="39" alt="">软分复习室','home','logo')}<nav>${pages.map(([url,i,t])=>link(ic(i)+t,url,p===url||(p==='originals'&&url==='practice')||(['lesson','flow','recall'].includes(p)&&url==='home'||p==='challenge'&&url==='exam')?'active':'')).join('')}</nav>${link(ic('mark',17)+'错题本 <b>'+st.wrong.length+'</b>','wrong','wrong '+(p==='wrong'?'selected':''))}</div>`
 }
-const getIds=()=>st.fast?priority:lessons.slice(1).map(l=>l.id)
+const getIds=()=>lessons.slice(1).map(l=>l.id)
 const nextId=()=>getIds().find(n=>!st.done.includes(n))||getIds()[0]
 const doneIn=arr=>arr.filter(id=>st.done.includes(id)).length
 const mins=ids=>ids.reduce((a,n)=>a+lessons[n].minutes,0)
@@ -47,18 +47,18 @@ function range(){
  ${btn('知道了','close','primary')}`
  $('#modal').showModal()
 }
-let folded=new Set([1,2])
+let folded=new Set()
 function home(){
  let ids=getIds(),first=ids.includes(st.last)&&!st.done.includes(st.last)?st.last:nextId()
  let pct=Math.round(st.done.length/18*100)
  return `<div class="hero"><div class="heroText">
- <div class="kicker">${ic('flag',17)} 零基础冲刺计划</div>
+ <div class="kicker">${ic('flag',17)} 从零开始 · 满分复习计划</div>
  <h1>软件分析期末复习</h1>
- <p>18 讲核心知识 <i></i> 54 道基础题 <i></i> 35 道综合题</p>
+ <p>18 讲 <i></i> ${Studio.scenes.length} 幅分步图解 <i></i> ${originals.length} 组课件原题</p>
  <div class="actions">${link(ic('play',16)+(st.done.length===18?'重新复习':st.last||st.done.length?'继续学习':'开始学习'),'lesson/'+first,'primary')}${link(ic('book',18)+'课件原题','originals','light')}${btn('考试范围','range','light')}</div>
  </div></div>
- <div class="layout"><section><div class="between routebar"><h2>学习路线</h2><div class="tabs">${btn('全部 18 讲','all',st.fast?'':'sel')}${btn('冲刺 12 讲','fast',st.fast?'sel':'')}</div></div>
- ${st.fast?'<div class="hint">先学共同基础和核心计算，再做约束求解与应用。预计 '+mins(priority)+' 分钟，不含进阶推导和做题。冲刺路线未覆盖全部考点。</div>':''}
+ <div class="flow-banner"><svg width="124" height="64" viewBox="0 0 124 64" aria-hidden="true"><path d="M62 11L24 32L62 53L100 32Z" fill="none" stroke="#458e88" stroke-width="2"/><g fill="#cfebe6" stroke="#469189"><rect x="43" y="1" width="38" height="19" rx="5"/><rect x="4" y="22" width="39" height="20" rx="5"/><rect x="81" y="22" width="39" height="20" rx="5"/><rect x="37" y="44" width="50" height="19" rx="5" fill="#fff0cd" stroke="#bc8133"/></g><g text-anchor="middle" font-size="12" fill="#1c514e" font-weight="600"><text x="62" y="15">c &gt; 0</text><text x="23" y="36">{3}</text><text x="100" y="36">{1}</text><text x="62" y="58">{1,3}</text></g></svg><div><b>数据流分析，从第一行看起</b><span>跟着箭头走两次，再自己填 IN 和 OUT。</span></div>${link('开始看图 →','flow/start','primary')}</div>
+ <div class="layout"><section><div class="between routebar"><h2>学习路线</h2>${link('按讲自查 · 18 讲','recall','textlink')}</div>
  ${groups.map((g,k)=>{
  let list=g.ids.filter(x=>ids.includes(x)),shut=folded.has(k)
  return `<section class="panel group c${k}">${btn(`<img src="${g.icon}.svg" alt=""><span class="gname">${g.full}</span><span class="points">约 ${g.points} 分</span><small>${doneIn(list)} / ${list.length} 讲</small>${ic('down')}`,'group:'+k,'grouphead '+(shut?'shut':''),'aria-expanded="'+!shut+'"')}
@@ -72,7 +72,7 @@ function home(){
  <section class="panel widget"><h3>${ic('pie',20)}考试分值分布</h3><div class="bar"><i></i><i></i><i></i></div>
  ${groups.map((g,i)=>`<div class="dist c${i}"><i></i>${g.name}<b>约 ${g.points} 分</b></div>`).join('')}
  </section>
- <section class="panel widget sheet"><h3>${ic('exam')}A4 双面速查表</h3><p>正面查数据流和抽象解释，背面查约束求解、关系抽象与应用。</p><a class="textlink" target="_blank" href="cheatsheet.pdf">打开两页打印版</a></section><section class="panel widget tip"><h3>${ic('flag')}及格怎么学</h3><p>先学 01、02 讲。把 03–06 讲的集合和区间题算熟，再练 09、12–14 讲，最后看 17、18 讲。时间够就补齐其余 6 讲。</p><p>用模拟卷检查自己，建议把练习目标定在 70 分，留出余量。</p>${st.fast?btn('查看完整路线','all','plain'):btn('切换到冲刺路线','fast','plain')}</section></aside></div>`
+ <section class="panel widget sheet"><h3>${ic('exam')}A4 双面速查表</h3><p>正面查数据流和抽象解释，背面查约束求解、关系抽象与应用。</p><a class="textlink" target="_blank" href="cheatsheet.pdf">打开两页打印版</a></section><section class="panel widget tip"><h3>${ic('flag')}怎样复习到能独立做题</h3><p>先跟图走一遍，再合上解答自己讲。做对以后换个条件，检查推导是否还成立。</p><p>第一轮把 18 讲走完。第二轮对照原题独立重算。最后用两套模拟卷找失分点。</p>${link('查看 18 讲自查表','recall','textlink')}</section></aside></div>`
 }
 const matrix=`<div class="tablebox"><table><thead><tr><th>问题</th><th>集合里放什么</th><th>方向</th><th>合并</th></tr></thead><tbody>${[['可达定值','赋值编号','正向','并 ∪'],['可用表达式','表达式','正向','交 ∩'],['活跃变量','变量名','反向','并 ∪'],['繁忙表达式','表达式','反向','交 ∩']].map(a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`
 function demo(id){
@@ -84,14 +84,14 @@ function lessonPage(id){
  let ids=getIds().includes(id)?getIds():allIds, next=ids[ids.indexOf(id)+1]
  return `<div class="crumb">${link('学习路线','home')} / ${groups[partOf(id)].name} / ${toName(id)}</div>
  <div class="layout read"><article class="panel content"><div class="meta">第 ${pad(id)} 讲　 ·　基础阅读约 ${l.minutes} 分钟</div><h1>${l.title}</h1><p class="lead">${l.lead}</p><div class="actions shortcuts">${link('课件原题与作业 '+originals.filter(o=>o.id===id).length,sheetLink(id),'primary')}${btn('分步例题','jump:demo','ghost')}${btn('进阶推导与综合题','jump:deep','ghost')}${btn('随堂练习','jump:test','ghost')}</div>
- ${id===1?basics:''}${id===3?matrix:''}${lab(id)}
+ ${id===1?basics:''}${Studio.inline(id)}${Master.note(id)}${id===3?Studio.four()+Studio.tableDrill():''}${[1,5,11,14].includes(id)?lab(id):''}
  ${id===15||id===16?'<p class="hint">建议先学第 06 讲'+(id===15?'和第 13 讲。这一讲连接抽象解释与约束求解。':'。本讲按抽象解释复习，考试通知未单列其分值。')+'</p>':''}
  ${l.parts.map(([h,a,f,b],i)=>`<section id="part${i}"><h2>${h}</h2><p>${esc(a)}</p>${f?'<div class="formula">'+esc(f)+'</div>':''}${b?'<p>'+esc(b)+'</p>':''}</section>`).join('')}
  <div class="note"><b>答题提醒</b><br>${esc(l.tip)}</div><section class="demo" id="demo">${demo(id)}</section>
  <div class="srcjump">${link('对照本讲 PDF，查看原题与分步解答 →',sheetLink(id),'textlink')}</div>${advanced(id)}<h2 id="test">随堂练习</h2><p class="sub">先独立作答，再核对解析。做错的题会自动进错题本。</p>
  ${bank.filter(q=>q.id===id).map(q=>card(q)).join('')}
  <div class="actions end">${btn(st.done.includes(id)?ic('tick')+' 已学完，撤销标记':'标记本讲已学完','done:'+id,'ghost')}${btn(next?'学完并进入第 '+pad(next)+' 讲':'学完并返回路线','finish:'+id+':'+(next||0),'primary')}</div></article>
- <aside><div class="panel widget sticky"><h3>${ic('book')}本讲目录</h3><div class="toc">${l.parts.map((p,i)=>btn(p[0].split('｜')[0],'jump:part'+i,'tocitem')).join('')}${link('课件原题与作业',sheetLink(id),'tocitem')}${btn('分步例题','jump:demo','tocitem')}${btn('进阶推导与综合题','jump:deep','tocitem')}${btn('随堂练习','jump:test','tocitem')}</div><p class="source">原课件 slides${pad(id)}<br>PDF 第 ${l.ref} 页</p>${link('返回学习路线','home','textlink')}</div></aside></div>`
+ <aside><div class="panel widget sticky"><h3>${ic('book')}本讲目录</h3><div class="toc">${btn('看分步图解','jump:df','tocitem')}${btn('概念与反例','jump:proof','tocitem')}${id===3?btn('自己填 IN / OUT','jump:fillbox','tocitem'):''}${l.parts.map((p,i)=>btn(p[0].split('｜')[0],'jump:part'+i,'tocitem')).join('')}${link('课件原题与作业',sheetLink(id),'tocitem')}${btn('分步例题','jump:demo','tocitem')}${btn('进阶推导与综合题','jump:deep','tocitem')}${btn('随堂练习','jump:test','tocitem')}</div><p class="source">原课件 slides${pad(id)}<br>PDF 第 ${l.ref} 页</p>${link('返回学习路线','home','textlink')}</div></aside></div>`
 }
 function normalize(v){return String(v??'').normalize('NFKC').toLowerCase().replace(/\s/g,'').replace(/。$/,'')}
 function correct(q,v){return q.a.split(';').some(a=>normalize(a)===normalize(v))}
@@ -135,7 +135,7 @@ function practice(wrong=false){
 
 function examPage(){
  const e=st.exam
- if(!e)return `<div class="narrow">${heading('模拟考试','按考试通知的三部分分值自编，题量、题型比例和评分细则仅供练习。')}<div class="panel content start"><img src="forest.svg" width="72" alt=""><h2>软件分析期末模拟卷</h2><p>共 20 题，每题 5 分，满分 100 分。建议预留 45 分钟。</p>${groups.map(g=>'<div class="summaryline">'+g.full+'<b>'+g.points+' 分</b></div>').join('')}<p>选择和填空自动判分。交卷后按参考答案给问答题打分。作答会保存在当前浏览器，离开页面后可继续。</p>${btn('开始答题','begin','primary')}</div></div>`
+ if(!e)return `<div class="narrow">${heading('模拟考试','两套卷均按 60、30、10 分自编。题型比例、难度与评分细则仅供练习。')}${Master.banner()}<div class="panel content start"><img src="forest.svg" width="72" alt=""><h2>基础卷 · 软件分析期末模拟</h2><p>共 20 题，每题 5 分，满分 100 分。建议预留 45 分钟。</p>${groups.map(g=>'<div class="summaryline">'+g.full+'<b>'+g.points+' 分</b></div>').join('')}<p>选择和填空自动判分。交卷后按参考答案给问答题打分。作答会保存在当前浏览器，离开页面后可继续。</p>${btn('开始答题','begin','primary')}</div></div>`
  let count=paper.filter(q=>e.answers[q.idx]?.trim()).length
  let pending=paper.filter(q=>q.k===2&&e.scores[q.idx]===undefined).length
  const score=paper.reduce((s,q)=>s+(e.scores[q.idx]||0),0)
@@ -143,7 +143,7 @@ function examPage(){
  <div class="panel examhead"><div><strong id="status">${!e.sent?'已答 '+count+' / 20 题':pending?'已计 '+score+' 分 · 还需自评 '+pending+' 题':'总分 '+score+' / 100'}</strong>
  ${e.sent&&!pending?'<div class="sub">'+groups.map((g,i)=>g.name+' '+paper.filter(q=>partOf(q.id)===i).reduce((a,q)=>a+e.scores[q.idx],0)+'/'+g.points).join('　')+'</div>':''}</div>
  ${e.sent?btn('重新考试','reset'):btn('交卷','hand','primary')}</div>
- ${paper.map((q,i)=>{
+ <div class="actions">${link('切换至进阶卷，保留本卷答题记录 →','challenge','textlink')}</div>${paper.map((q,i)=>{
  let v=e.answers[q.idx]||'',s=e.scores[q.idx]
  return `${[0,12,18].includes(i)?'<h2 class="sectionname">'+groups[partOf(q.id)].full+'</h2>':''}<div class="card" id="exam${i}"><div class="between"><span class="meta">第 ${i+1} 题 · ${types[q.k]}</span><b>${e.sent?(s===undefined?'待自评':s+' / '):''}5 分</b></div><h4>${esc(q.q)}</h4>${inputs(q,v,e.sent)}
  ${e.sent?feedback(q,q.k===2?undefined:s===5,v,true)+(q.k===2?'<div class="scores">自评得分 '+[0,1,2,3,4,5].map(n=>btn(n,'score:'+i+':'+n,s===n?'primary':'ghost')).join('')+'</div>':'')+lessonLink(q.id):''}</div>`
@@ -169,9 +169,9 @@ const cheats=[
 function quick(){return `<div class="narrow">${heading('考前速查','用关键词查公式、易错点和问答题写法。')}<div class="printbar"><b>A4 双面速查表</b><p>共两页。按 A4 纵向、实际大小、双面长边翻转打印。</p><div class="actions"><a class="primary" target="_blank" href="cheatsheet.pdf">打开打印版 PDF</a><a class="ghost" download href="cheatsheet.tex">下载 LaTeX 源文件</a></div></div><label class="search">${ic('search')}<input type="search" id="lookup" placeholder="搜索公式或概念，如加宽、SAT、支配…"></label><section id="matches">${matches('')}</section></div>`}
 function matches(key){return cheats.map(([t,a,n],i)=>(t+a+lessons[n].title).toLowerCase().includes(key.trim().toLowerCase())?`<div class="card cheat"><h3>${t}</h3>${i===0?matrix:''}<p>${esc(a)}</p>${lessonLink(n)}${[6,7,12].includes(i)?'　'+lessonLink(n+(i===6?-1:1)):''}</div>`:'').join('')||'<p>没有找到这个词，可以试试课件中的简称。</p>'}
 function render(top=false){
- let [p,n]=route();nav()
+ Studio.stop();let [p,n]=route();nav()
  if($('#modal').open)$('#modal').close()
- let html=p==='lesson'&&lessons[+n]?lessonPage(+n):p==='practice'||p==='wrong'?practice(p==='wrong'):p==='originals'?originalPage():p==='exam'?examPage():p==='quick'?quick():home()
+ let html=p==='flow'?Studio.page(n):p==='challenge'?Master.paper():p==='recall'?Master.recall():p==='lesson'&&lessons[+n]?lessonPage(+n):p==='practice'||p==='wrong'?practice(p==='wrong'):p==='originals'?originalPage():p==='exam'?examPage():p==='quick'?quick():home()
  $('main').innerHTML=html
  $('footer').innerHTML=`<div class="wrap">${persist?'进度保存在当前浏览器，不跨设备同步。':'浏览器未开放本地存储，进度仅在本次打开时有效。'} ${btn('考试范围与课件对照','range','plain')}</div>`
  document.title=($('main h1')?.textContent||'学习路线')+' · 软分复习室'
@@ -245,7 +245,7 @@ document.addEventListener('input',ev=>{
  save()
 })
 document.addEventListener('change',ev=>{
- let el=ev.target;if(el.tagName!=='SELECT')return
+ let el=ev.target;if(el.tagName!=='SELECT'||el.id==='dfScene')return
  if(el.id==='origunit'){location.hash=sheetLink(+el.value,origFilter()[1]);return}
  if(el.id==='group'){fGroup=+el.value;fId=0}
  if(el.id==='unit')fId=+el.value
