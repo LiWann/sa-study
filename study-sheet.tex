@@ -1,0 +1,326 @@
+% !TEX program = xelatex
+% 编译命令  使用 XeLaTeX 编译本文件
+% A4 纵向，100% 实际大小，双面长边翻转。每栏独立，可微调字号与行距。
+\documentclass[UTF8,fontset=fandol,a4paper]{ctexart}
+\usepackage[margin=8mm,top=7.5mm,bottom=7.5mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,xcolor,graphicx,array,tikz}
+\usepackage{newtxtext,newtxmath}
+\pagestyle{empty}\setlength\parindent{0pt}
+\setlength\parskip{0pt}\setlength\tabcolsep{1.25pt}
+\newcommand{\SheetTop}[3]{\noindent{\sffamily\bfseries\fontsize{12.2}{14}\selectfont 软件分析\quad #1}\hfill{\sffamily\bfseries\fontsize{8.2}{10}\selectfont #2\quad\vrule width .6pt\quad #3}\par\vspace{1.25mm}\hrule height .85pt\vspace{1.45mm}}
+\newcommand{\Sect}[2]{\par\addvspace{1.85pt}\begingroup\setlength{\fboxsep}{1.2pt}\noindent\colorbox{black}{\sffamily\bfseries\fontsize{8.6}{9.8}\selectfont\color{white}\strut\,#1\,}\hspace{4pt}{\sffamily\bfseries\fontsize{8.6}{9.8}\selectfont #2}\hspace{3pt}\leaders\hrule height 3.15pt depth -2.6pt\hfill\null\par\endgroup\vspace{.7pt}}
+\newcommand{\BoldKey}[1]{{\sffamily\bfseries#1}}
+\newcommand{\Pp}[2]{\par\BoldKey{#1}\enspace #2\par}
+\newcommand{\eq}[1]{\par{\centering$\displaystyle #1$\par}}
+\newcommand{\J}{\sqcup}\newcommand{\leqA}{\sqsubseteq}\newcommand{\T}{\top}\newcommand{\botA}{\bot}
+\newcommand{\IN}{\mathrm{IN}}\newcommand{\OUT}{\mathrm{OUT}}
+\newcommand{\set}[1]{\{#1\}}\newcommand{\m}{\setminus}
+\newcommand{\pt}[1]{\mathrm{Pt}(#1)}
+\newsavebox{\colbox}
+\newcommand{\SheetCol}[3]{\begin{lrbox}{\colbox}\begin{minipage}[t]{95.2mm}\vspace{0pt}\fontsize{#1}{#2}\selectfont\setlength\parskip{.58pt}\raggedright\sloppy\emergencystretch=1em #3\end{minipage}\end{lrbox}\typeout{COLUMNHEIGHT = \the\dimexpr\ht\colbox+\dp\colbox\relax}\usebox{\colbox}}
+\newcommand{\SheetSep}{\hfill{\raisebox{-269mm}[0pt][0pt]{\rule{.35pt}{269mm}}}\hfill}
+\newcommand{\B}[1]{\BoldKey{#1}}
+\newenvironment{ST}[1]{\par\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\hline}{\hline\end{tabular*}\par}
+\newcommand{\Know}[2]{\par\addvspace{2pt}{\setlength{\fboxsep}{1pt}\colorbox{black}{\color{white}\B{\strut\,知识点\,}}}\hspace{3pt}\B{#1}\enspace #2\par}
+\newcommand{\Task}[3]{\par\addvspace{2.4pt}\begingroup\setlength\fboxsep{2.6pt}\setlength\fboxrule{.56pt}\noindent\fbox{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}\raggedright\setlength\parskip{.55pt}\B{#2}\hfill{\sffamily #1}\par #3\end{minipage}}\par\endgroup\vspace{.85pt}}
+\newcommand{\A}[1]{\par\B{解}\enspace #1\par}
+\newcommand{\Pair}[3]{\par\noindent\begin{minipage}[c]{#1\linewidth}\raggedright #2\end{minipage}\hfill\begin{minipage}[c]{\dimexpr\linewidth-#1\linewidth-6pt\relax}\raggedright #3\end{minipage}\par}
+\newcommand{\lnum}[1]{{\sffamily\bfseries #1.}\,}
+\newcommand{\code}[1]{\par\hspace{.4em}\begin{minipage}{.977\linewidth}\raggedright #1\end{minipage}\par}
+\linespread{1.02}\begin{document}
+\SheetTop{数据流与抽象解释}{黑底查知识点\quad 方框内是题干\quad 框下是解答\quad 页码按课件 PDF}{正面 A}
+\noindent\SheetCol{6.75}{7.82}{%
+\Sect{03}{数据流分析\quad 先认清集合里装的是什么}
+\Know{程序点与路径}{控制流图（CFG）的箭头表示下一步可能去哪。指向本句的是前驱，本句指向的是后继。IN 是执行本句前的事实，OUT 是执行后的事实。判断要画真假两条边，循环体末尾连回判断。}
+\begin{ST}{llll}
+\B{要找的事实}&\B{集合元素}&\B{方向}&\B{合并}\\\hline
+RD\enspace 哪次赋值可能传到这里&赋值行号&正向&并 $\cup$\\
+AE\enspace 哪些式子一定算过且仍有效&表达式&正向&交 $\cap$\\
+LV\enspace 哪些旧值将来可能被读&变量名&反向&并 $\cup$\\
+VBE\enspace 哪些式子将来一定会算&表达式&反向&交 $\cap$\\
+\end{ST}
+\Pp{合并}{问“可能”就取并，任一路有就留，允许多报。问“一定”就取交，每条路都有才留，允许少报。记 $\J$ 为选好的合并操作。}
+\Pp{初值}{正向入口、反向出口均置空。其余点求并从空集起，求交从全集起。反复算到整表不变。}
+\Pp{转换}{先收邻居，再删失效项 KILL（$K$），再添新事实 GEN（$G$）。}
+\B{正向}\quad $\IN_v=\bigsqcup_{p\text{ 为前驱}}\OUT_p$，$\OUT_v=(\IN_v\m K_v)\cup G_v$。\\
+\B{反向}\quad $\OUT_v=\bigsqcup_{s\text{ 为后继}}\IN_s$，$\IN_v=(\OUT_v\m K_v)\cup G_v$。\\
+\B{读表}\enspace $13=\{1,3\}$，$xy=\{x,y\}$，横线为空集。$S\m K$ 指从 $S$ 删去 $K$ 中的项。
+\Know{RD 可达定值}{某次赋值后，至少有一条路到这里没再写同一变量，该定义就可达。写谁就删谁的定义，再添本行。只读不删。}
+\Task{03 例题 42、53--55 页}{求每行执行后各变量可能的赋值行号}{入口没有程序内的定值。$c$ 未知，条件为假时跳过第 3、4 行。要求上近似。
+\code{\lnum{1}$a=100$ \qquad \lnum{2}if $(c>0)$ \{\quad \lnum{3}$a=200$\quad \lnum{4}$b=a$\quad \}\\\lnum{5}return $a$}}
+\Pair{.51}{\begin{ST}{llcccc}
+\B{行}&\B{语句}&\B{IN}&\B{删 K}&\B{添 G}&\B{OUT}\\\hline
+1&$a=100$&--&13&1&1\\
+2&$c>0$ ?&1&--&--&1\\
+3&$a=200$&1&13&3&3\\
+4&$b=a$&3&4&4&34\\
+5&return $a$&$1\cup34$&--&--&134\\
+\end{ST}}{\A{写 $a$ 的是 1、3，写 $b$ 的是 4。第 4 行只读 $a$，所以保留 3。\\$(\{3\}\m\{4\})\cup\{4\}=\{3,4\}$。\\5 合并假路 1 和真路 34。故 $a$ 来自 1 或 3，$b$ 只可能来自 4。假路上 $b$ 可以未赋值。$c$ 始终为空。}}
+\Know{AE 可用表达式}{从入口到这里，每条路都算过该式，且最后一次计算后操作数没改。写 $x$ 删含 $x$ 的式。只添本句计算且不含所写变量的式，子式和判断式也算。}
+\Task{03 例题 60--70 页}{求每行之后一定可用的表达式}{入口无可用式。条件为假时直接返回。要求下近似。
+\code{\lnum{1}$a=c+(b+10)$\quad \lnum{2}if $(a>b)$ \{\enspace \lnum{3}$c=a+10$\enspace \}\quad \lnum{4}return $a$}}
+\A{列出全集。$A=b+10$，$B=c+(b+10)$，$C=(a>b)$，$D=a+10$。}
+\Pair{.60}{\begin{ST}{lcccc}
+\B{语句}&\B{IN}&\B{删}&\B{添}&\B{OUT}\\\hline
+$a=c+(b+10)$&--&$CD$&$AB$&$AB$\\
+$a>b$ ?&$AB$&--&$C$&$ABC$\\
+$c=a+10$&$ABC$&$B$&$D$&$ACD$\\
+return $a$&$ABC\cap ACD$&--&--&$AC$\\
+\end{ST}}{第 3 行改了 $c$，所以 $B$ 失效，$A$ 仍有效。假路没算 $D$，真路没保住 $B$。第 4 行取交，只剩 $b+10$ 和 $a>b$。}
+\Know{LV 活跃变量}{从语句前看，只要有一条路能在覆盖前读到旧值，就活跃。倒着算，$K$ 是写入的变量，$G$ 是读取的变量，含条件和输出。}
+\Task{03 例题 71--79 页}{第 4 行前的 $x,y$ 和第 8 行前的 $x,z$ 是否活跃？}{求可能活跃的全部变量。循环结束后只输出 $x$。表里把两条 if 的赋值分别记为 5a、7a。
+\code{\lnum{1}var $x,y,z$\qquad \lnum{2}$x=$ input\qquad \lnum{3}while $(x>1)$ \{\\
+\quad \lnum{4}$y=x/2$\qquad \lnum{5}if $(y>3)$ $x=x-y$\qquad \lnum{6}$z=x-4$\\
+\quad \lnum{7}if $(z>0)$ $x=x/2$\qquad \lnum{8}$z=z-1$\qquad \lnum{9}\}\qquad \lnum{10}output $x$}}
+\Pair{.58}{\begin{ST}{lcccc}
+\B{语句（倒序）}&\B{OUT}&\B{删}&\B{添}&\B{IN}\\\hline
+10\enspace output $x$&--&--&$x$&$x$\\
+3\enspace $x>1$ 首次&$x$&--&$x$&$x$\\
+8\enspace $z=z-1$&$x$&$z$&$z$&$xz$\\
+7a\enspace $x=x/2$&$xz$&$x$&$x$&$xz$\\
+7\enspace $z>0$&$xz\cup xz$&--&$z$&$xz$\\
+6\enspace $z=x-4$&$xz$&$z$&$x$&$x$\\
+5a\enspace $x=x-y$&$x$&$x$&$xy$&$xy$\\
+5\enspace $y>3$&$xy\cup x$&--&$y$&$xy$\\
+4\enspace $y=x/2$&$xy$&$y$&$x$&$x$\\
+3\enspace $x>1$ 复算&$x\cup x$&--&$x$&$x$\\
+2\enspace $x=$ input&$x$&$x$&--&--\\
+\end{ST}}{\A{从 10 开始。3 的假路去 10，真路去 4。先用已知的假路，再从 8 往回算。}
+\Pp{第 8 行}{$(x\m z)\cup z=xz$。右边先读旧 $z$，所以删完又添回。$x,z$ 都活跃。}
+\Pp{第 4 行}{$(xy\m y)\cup x=x$。赋值覆盖旧 $y$，只读 $x$。故 $x$ 活跃，$y$ 不活跃。}
+复算 3，两路都给 $x$，不变就停。}
+\Know{VBE 繁忙表达式}{看语句前，在所有终止路径上，式中变量被改写前必定计算该式。与 AE 不同，本句右边用的就是旧值，所以全部右式都要添回。}
+\Task{03 作业 81 页}{设计繁忙表达式分析，并求各节点的结果}{要求下近似。若从某点出发没有终止执行，可返回任意结果。给出方向、抽象域、$\gamma$、初值、转换、合并并说明正确性。
+\code{\lnum{1}if $(a>b)$ \{\quad \lnum{2}$x=b-a$\qquad \lnum{3}$y=x-y+(a+b+b)$\quad \}\\
+\lnum{4}else\qquad\enspace \{\quad \lnum{5}$y=b-a$\qquad \lnum{6}$x=x-y+(a+b)$\qquad \}}}
+\A{全集 $E$ 含 $g=(a>b),e=b-a,t=x-y,f=a+b,h=f+b,u=t+h,v=t+f$。}
+\begin{ST}{lcccc}
+\B{从出口倒推}&\B{OUT}&\B{删 K}&\B{添 G}&\B{IN}\\\hline
+3\enspace $y=x-y+(a+b+b)$&--&$tuv$&$tfhu$&$tfhu$\\
+2\enspace $x=b-a$&$tfhu$&$tuv$&$e$&$efh$\\
+6\enspace $x=x-y+(a+b)$&--&$tuv$&$tfv$&$tfv$\\
+5\enspace $y=b-a$&$tfv$&$tuv$&$e$&$ef$\\
+1\enspace $a>b$&$efh\cap ef$&--&$g$&$efg$\\
+\end{ST}
+\Pp{倒推}{用 $E$ 的所有子集作域，按反包含排序。出口空，其余从 $E$ 起。删含左值的式，再添本句求值的式。2 写 $x$，删 $t,u,v$，留下 $f,h$ 再加 $e$。两支取交得到 $ef$，再添判断 $g$，第 1 行前得 $b-a,a+b,a>b$。}
+\Pp{正确性}{$\gamma(S)$ 是改写前必算齐 $S$ 的终止执行后缀集合。出口空集要求自然成立。沿路径倒推，未被改写的保证仍成立，本句求值直接保证。交集只留各路都保证的项，故不会多报。}
+\Sect{06}{抽象与具体的对应关系\quad 怎样证明结果安全}
+\Know{安全与最佳}{$\gamma$ 把标签展开成具体集合，$\alpha$ 把集合压成最紧标签。伽罗瓦连接满足 $\alpha(X)\leqA a\iff X\subseteq\gamma(a)$。上近似安全要求 $f(\gamma(a))\subseteq\gamma(f^\sharp(a))$，相等才精确。给定域的最佳转换 $\alpha\circ f\circ\gamma$ 仍可能多算。}
+\Pp{读公式}{$X$ 是可能的真实状态集合，$a$ 是抽象值。$f$ 执行真实语句，$f^\sharp$ 执行抽象转换。证明安全时，先证入口覆盖所有初态，再证执行一步和合并都不会漏掉真实状态，最后按路径长度归纳。}
+
+}\SheetSep\SheetCol{6.7}{7.76}{%
+\Sect{03--04}{符号、半格与不动点\quad 为什么可以合并}
+\Know{抽象域}{用标签代表一组具体值。$\bot$ 无可能值，$\top$ 任意值。符号域中 $-,0,+$ 互不可比。相同符号合并不变，不同符号合并成 $\top$。$\bot\J a=a$。正加负不定，同号非零相乘为正。}
+\Pp{偏序与半格}{$a\leqA b$ 表示 $a$ 比 $b$ 更精确或一样精确。偏序满足自反、反对称、传递。任意两元素有最小上界 $a\J b$ 就构成并半格。$\J$ 满足幂等、交换、结合。判序用 $a\leqA b\iff a\J b=b$。}
+\Pp{高度}{按最长严格链的元素数算。五元符号域高 3。$m$ 元集的幂集高 $m+1$。乘积每一维走 $h_i-1$ 步，共用起点，高 $h_1+h_2-1$。}
+\Pp{单调与分配}{单调指 $a\leqA b\Rightarrow f(a)\leqA f(b)$，不要求 $a\leqA f(a)$。分配指 $f(a\J b)=f(a)\J f(b)$，能推出单调。反之不成立。课件两路 $x=0,100$，分别加 1 都为正，先合并符号再加却得 $\top$。}
+\Pp{不动点证明}{$F(X)=X$ 即稳定。从 $\bot$ 起，单调性归纳得 $X_i\leqA X_{i+1}$，有限高故必停。对任意不动点 $Y$，由 $\bot\leqA Y$ 归纳得每轮 $X_i\leqA Y$，故得到最小不动点。工单只重算受变化影响的邻点。}
+\Task{03 例题 15--30、43--52 页}{同一循环分别做符号分析和可达定值分析}{输入 $x$ 为负、$y$ 为零、$z$ 为正。求退出时三者的符号。再把入口定值都置空，按行号求各节点后可能到达的定义。
+\code{\lnum{1}$x=-100x$\quad \lnum{2}$y=y+1$\quad \lnum{3}while $(y<z)$ \{\\
+\quad \lnum{4}$x=-100x$\qquad \lnum{5}$y=y+1$\qquad \}\qquad \lnum{6}exit}}
+\Pair{.49}{\begin{ST}{lll}
+\B{取点}&\B{输入 $(x,y,z)$}&\B{输出}\\\hline
+1&$(-,0,+)$&$(+,0,+)$\\
+2&$(+,0,+)$&$(+,+,+)$\\
+3 首次&$(+,+,+)$&$(+,+,+)$\\
+4、5&$(+,+,+)$&$(-,+,+)$\\
+3 回边&$(+,+,+)\J(-,+,+)$&$(\top,+,+)$\\
+4、5&$(\top,+,+)$&$(\top,+,+)$\\
+3、6&$(\top,+,+)$&$(\top,+,+)$\\
+\end{ST}}{\A{1 负乘负得正，2 把零变正。3 的两数同为正，无法判断谁大，要走两条边。4 把正变负，5 仍为正。合并首次到达和回边，$x$ 的符号冲突，只能得 $\top$。再绕一圈不变，故出口 $x$ 未知，$y,z$ 均正。}}
+\Pair{.53}{\begin{ST}{lccccccc}
+\B{页 / 取点}&\B{本点 IN}&1&2&3&4&5&6\\\hline
+44 / 4&--&--&--&--&4&--&--\\
+45 / 1&--&1&--&--&4&--&--\\
+46 / 2&1&1&12&--&4&--&--\\
+47 / 3&12&1&12&12&4&--&--\\
+48 / 4&12&1&12&12&24&--&--\\
+49 / 5&24&1&12&12&24&45&--\\
+50 / 3&$12\cup45$&1&12&1245&24&45&--\\
+51 / 4&1245&1&12&1245&245&45&--\\
+52 / 6&1245&1&12&1245&245&45&1245\\
+\end{ST}}{\B{RD 表}\enspace 右六列为该步之后各点的 OUT。按课件先取 4，即使 IN 空，仍会生成 4。\\
+\B{回边}\enspace 3 收 2、5 的结果，$12\cup45=1245$。4 写 $x$，删 14 添 4 得 245。5 写 $y$，删 25 添 5 仍得 45。\\
+\B{出口}\enspace 6 继承 3。$x$ 来自 1 或 4，$y$ 来自 2 或 5，$z$ 未写。}
+\Sect{04--05}{区间分析\quad 限制输入与处理循环}
+\Know{区间}{合并取覆盖两路的最小区间。条件取交，空则不可达。$[a,b]+[c,d]=[a+c,b+d]$，差为 $[a-d,b-c]$，积取四个端点积的最小和最大值。}
+\Task{04 作业 36 页}{已知运算结果，反向缩小输入范围}{整数无溢出，$X=[a,b],Y=[c,d]$ 的端点为有限整数。布尔域为空、真、假、未知。为与、非、大于、加法设计尽量精确的反向语义。变量、常量和这四种操作组成的任意表达式反复收紧能否收敛？}
+\A{用下表与原范围取交。目标未知不限制，目标空或输入矛盾则无解。}
+\begin{ST}{lll}
+\B{目标}&\B{限制 $x$}&\B{限制 $y$}\\\hline
+$x+y\in[l,h]$&$[l-d,h-c]$&$[l-b,h-a]$\\
+$x>y$ 真&$x\ge c+1$&$y\le b-1$\\
+$x>y$ 假&$x\le d$&$y\ge a$\\
+$x\land y$ 真&真&真\\
+$x\land y$ 假&$y$ 必真才强制假&$x$ 必真才强制假\\
+$\neg x$&翻转目标真假&无\\
+\end{ST}
+由 $l\le x+y\le h$ 及 $c\le y\le d$ 得 $l-d\le x\le h-c$。重复变量各处取交，常量不符则无解。每次严格收紧至少删一个候选值，初始候选有限，故收敛。
+\Know{加宽与变窄}{无限升链可能不停。加宽时与同一点旧值比较，变小的下界放到 $-\infty$，变大的上界放到 $+\infty$，其余旧界保留。旧值为空直接取候选。变窄按课件重算原转换函数，保持安全，但未必收敛，可限制轮数。}
+\Task{05 作业 39 页}{在条件的两条边增加过滤节点，求每句的 OUT}{对整数做区间分析，给出加宽后的结果，再给出变窄后的结果。
+\code{\lnum{1}$x=1$\quad \lnum{2}while $(x<100)$ \{\enspace \lnum{3}$x=x+1$\enspace \}\quad \lnum{4}skip}}
+\A{真边 $T$ 取 $x\le99$，假边 $F$ 取 $x\ge100$。先按全点加宽，另列只在 2 加宽的差别。}
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}\hline
+\B{OUT}&\B{首轮}&\B{全点加宽}&\B{只宽 2}&\B{变窄稳定}\\\hline
+1&$[1,1]$&$[1,1]$&$[1,1]$&$[1,1]$\\
+2&$[1,1]$&$[1,\infty)$&$[1,\infty)$&$[1,100]$\\
+$T$&$[1,1]$&$[1,\infty)$&$[1,99]$&$[1,99]$\\
+3&$[2,2]$&$[2,\infty)$&$[2,100]$&$[2,100]$\\
+$F$, 4&$\bot$&$[100,\infty)$&$[100,\infty)$&$[100,100]$\\\hline
+\end{tabular*}
+\par 2 首次收到回边，$[1,1]\J[2,2]=[1,2]$，上界增大，加宽成 $[1,\infty)$。若 $T$ 也加宽，过滤出的 99 又丢失。变窄按 $T\to3\to2\to F\to4$ 重算，$99+1=100$，循环头含 100，退出只剩 100。
+\Sect{06}{Datalog\quad 怎样从事实推导出新的事实}
+\Know{Datalog 规则}{$H\gets A,B$ 表示两条件同时成立就添事实 $H$。同一结论多条规则表示任选一条。重复到无新增。用多个事实保留各种可能。}
+\Task{06 作业 39 页}{补全符号分析规则，求出口并比较精度}{入口 $x$ 负、$y$ 零、$z$ 正。规则和结果只用负 $m$、零 $o$、正 $p$。只写本程序。若与五元符号分析的精度不同，请举例。
+\code{\lnum{1}$x=x-1$\quad \lnum{2}$y=y+1$\quad \lnum{3}while $(y<z)$ \{\\
+\quad \lnum{4}$x=-100x$\qquad \lnum{5}$y=y+1$\qquad \}\qquad \lnum{6}exit}
+已给边 $0\to1\to2\to3,\ 3\to4\to5\to3,\ 3\to6$（0 为入口）。第 1 行 $x$ 的规则为 $m\mapsto m,\ o\mapsto m,\ p\mapsto p$ 或 $o$。第 3 行复制输入。}
+\A{用 $O,I$ 记 out、in。入口 $O(x,0,m),O(y,0,o),O(z,0,p)$。沿边传递用 $I(v,n,s)\gets edge(i,n),O(v,i,s)$。}
+\Pair{.47}{\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\hline
+\B{行 / 操作}&\B{输入 $m$}&\B{输入 $o$}&\B{输入 $p$}\\\hline
+1\quad $x-1$&$m$&$m$&$o,p$\\
+2、5\quad $y+1$&$m,o$&$p$&$p$\\
+4\quad $-100x$&$p$&$o$&$m$\\\hline
+\end{tabular*}}{未写 $v$ 时 $O(v,n,s)\gets I(v,n,s)$。3、6 全复制。写入时按表逐格展开，每个结果一条。如 $O(y,2,o)\gets I(y,2,m)$ 和 $O(y,2,m)\gets I(y,2,m)$。}
+到 3 首次为 $(m,p,p)$，绕回为 $(p,p,p)$。出口 $x$ 可正可负，$y,z$ 必正。$z=1$ 不循环，$z=2$ 走一圈。五元域把正负合成未知，这里能排除零。
+
+}
+\newpage
+\SheetTop{程序表示与求解}{方框内是课件选题，代码按原意重排\quad 解答为推导参考}{背面 B}
+\noindent\SheetCol{6.64}{7.54}{%
+\Sect{01--02}{分析能保证什么\quad 如何读程序}
+\Know{近似与误报}{设 $S$ 是所有真有缺陷的程序，$L\subseteq S\subseteq U$。下近似 $L$ 报的都是真错，可能漏报。上近似 $U$ 不漏真错，可能误报。落在 $L$ 内可确认有错，落在 $U$ 外可排除，落在 $U\m L$ 内仍不确定。}
+\Pp{可判定性}{要求算法对每个输入都停且答对。语法性质可直接检查。莱斯定理指出，图灵完备语言中关于所计算函数的非平凡语义性质不可判定。停机反证法让程序故意与对自身的预测反着做。}
+\Task{01 作业 58 页}{判断异常检测的近似方向，重建符号运算表}{1. 输入空间有限。对每个输入只执行前 100 条语句，检查是否抛异常。对“存在输入使程序抛异常”，此分析精确、上近似、下近似还是都不是？说明理由。\\
+2. 将正和零合为非负 $N$，另有负 $M$ 和任意 $T$。写加法、乘法表，举一个比原来分正、零、负、任意更不精确的式子。}
+\Pair{.45}{\begin{ST}{lccc|lccc}
+$+$&$N$&$M$&$T$&$\times$&$N$&$M$&$T$\\\hline
+$N$&$N$&$T$&$T$&$N$&$N$&$T$&$T$\\
+$M$&$T$&$M$&$T$&$M$&$T$&$N$&$T$\\
+$T$&$T$&$T$&$T$&$T$&$T$&$T$&$T$\\
+\end{ST}}{\A{1. 下近似。已发现的异常真实，第 101 步才抛出的会漏。\\2. 按可能结果选最小标签。$0\times(-1)$ 原来必为零。现在 $N\times M$ 可零可负，没有非正标签，只能选 $T$。}}
+\Know{基本块}{从首句进入，内部没有分支或外部跳入的一段连续指令。首句、跳转目标和跳转后第一句是块首。三地址码每句只做一次基本运算。}
+\Task{02 作业 35 页}{修改 IMP 控制流图构造算法}{原算法为每条语句建节点，判断出边没有真假标记，也没有合并基本块。怎样修改图结构和构造函数，处理赋值、skip、顺序、if 和 while？}
+\A{节点存语句序列，边存起点、终点与标签。构造函数返回入口和出口。赋值、skip 各建一块。顺序连接前段出口与后段入口。令 $h$ 为判断，$j$ 为汇合。}
+\Pp{分支}{$h\xrightarrow{T}$ 真支，$h\xrightarrow{F}$ 假支，两支出口接 $j$。无 else 时假边直达 $j$。}
+\Pp{循环}{$h\xrightarrow{T}$ 循环体，体尾回 $h$，$h\xrightarrow{F}j$。把 $(h,j)$ 作为入口和出口。}
+\Pp{合块}{若 $u\to v$ 是直行边，$u$ 只有此出口且无跳转，$v$ 只有此入口且非独立入口，$u\ne v$，则拼接并继承出边。重复至不能合。循环头有回边，不能并入初始化。}
+\Sect{07--08}{过程间分析\quad 调用、返回与函数摘要}
+\Know{三种敏感性}{流敏感给每个程序点单独存结果，流非敏感忽略顺序。路径敏感区分走过的分支。上下文敏感区分不同调用者。调用串保留最近 $k$ 个尚未返回的调用点，串相同就共用一份结果。}
+\Task{07 作业 44--45 页}{设计过程间 RD，并求克隆法所需的最小 $k$}{参数只能传变量，传参不算新定值。请定义半格、调用与返回转换。以下 $g$ 是全局变量，字母是语句标记。要求每点结果都与精确上下文敏感分析相同。
+\code{main() \{\enspace $a=10$\quad $G:g=a+1$\quad $A:h(a)$\quad $B:h(a)$\enspace \}\\
+$h(a)$ \{\enspace $C:x(a)$\quad $D:g{+}{+}$\quad $E:x(a)$\enspace \}\qquad $x(a)$ \{\enspace output $a$\enspace \}}}
+\A{每变量映到定义行号集，逐变量取并，底全空。赋值覆盖为本行。形参继承实参行号，全局随调用传递。返回匹配原调用点，恢复调用者局部，带回更新的全局及返回值来源。}
+\Pair{.50}{\begin{ST}{lcccc}
+\B{进入 $x$ 的上下文}&$AC$&$AE$&$BC$&$BE$\\\hline
+精确 / $k=2$ 的 $g$&$G$&$D$&$D$&$D$\\
+$k=1$ 按末位合并&$G,D$&$D$&$G,D$&$D$\\
+\end{ST}}{第一次到 $C$ 时 $g$ 来自 $G$。第二次到 $C$ 已执行过 $D$。只留末位会混合 $AC,BC$，故跟踪每点全局时至少取 2。形参始终来自 main 的 $a=10$。}
+\Know{函数摘要}{用一个函数概括从入口到出口的全部效果。顺序执行是函数复合。多路合并是对同一个输入分别计算，再合并输出。}
+\Task{08 作业 30 页}{合并改为交集后，摘要仍能用 GEN/KILL 表示吗？}{已知 $f_i(X)=(X\m K_i)\cup G_i$。分别给出 $f_1(X)\cap f_2(X)$ 与先执行 $f_1$ 再执行 $f_2$ 的删除集和生成集。}
+\A{能。把会重新生成的项从删除集拿掉，记 $K'_i=K_i\m G_i$。}
+\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}\hline
+\B{操作}&\B{生成 $G$}&\B{删除 $K$}\\\hline
+顺序 $f_2\circ f_1$&$(G_1\m K_2)\cup G_2$&$K_1\cup K_2$\\
+分支并&$G_1\cup G_2$&$K'_1\cap K'_2$\\
+分支交&$G_1\cap G_2$&$K'_1\cup K'_2$\\\hline
+\end{tabular*}
+\par 先做 1 生成的项还可能被 2 删，故保留 $G_1\m K_2$。取交时只有两路都生成才必添，任一路确实删除就不能保留。
+\Sect{09--11}{指针、堆与静态单赋值}
+\Know{Andersen 指向集}{$P_p$ 存指针 $p$ 可能指向的对象。$\&x$ 取地址，$*p$ 访问所指单元。流非敏感时只添不删，沿包含边传播到稳定。}
+\begin{ST}{llll}
+$p=\&x$ & $x\in P_p$ & $p=q$ & $P_q\subseteq P_p$\\
+$p=*q$ & $\forall v\in P_q,\ P_v\subseteq P_p$ & $*p=q$ & $\forall v\in P_p,\ P_q\subseteq P_v$\\
+\end{ST}
+\Pp{强弱更新}{流敏感时，确定写入唯一具体单元就覆盖旧值。若可能写多个对象之一，或一个抽象对象代表多个单元，要保留旧值再并入新值。}
+\Task{09 作业 41 页}{流敏感的 Andersen 指针分析满足分配性吗？}{比较对两路分别执行再合并，与先合并再执行的效果。}
+\A{不满足。构造反例证明。两路均有 $P_q=\{c\}$，执行 $*p=q$，只观察 $P_x$。}
+\Pair{.55}{\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\hline
+\B{来路}&$P_p$&旧 $P_x$&写后 $P_x$\\\hline
+A 写 $x$&$\{x\}$&$\{a\}$&$\{c\}$\\
+B 写 $y$&$\{y\}$&$\{b\}$&$\{b\}$\\
+先合并&$\{x,y\}$&$\{a,b\}$&$\{a,b,c\}$\\\hline
+\end{tabular*}}{A 确定写 $x$，B 只写 $y$。先写再并得 $\{b,c\}$。先并后 $p$ 可能指向两个单元，只能弱更新，多出 $a$，两者不等。}
+\Task{10 作业 23 页}{链表的字段展开一层，画流非敏感可达性图}{Node 含整数 value 和指针 next（记 $n$）。执行 $a=\mathrm{malloc}_1()$，$b=\mathrm{malloc}_2()$，$a{\to}n=b$，$b{\to}n=\mathrm{malloc}_3()$。数字为分配位置。}
+\A{分配点代表对象，右侧传给左侧。按一层规则两字段互传。$1\to a,\ 2\to b\to a.n\leftrightarrow b.n\leftarrow3$。故 $P_a=\{1\},P_b=\{2\}$，两字段均为 $\{2,3\}$。}
+\Pp{虚调用}{CHA 看类层次，RTA 只留已实例化的类，CFA 按接收者指向集找目标。}
+\Know{11 支配与 SSA}{入口到 $b$ 的每条路径都经过 $a$，则 $a$ 支配 $b$。$Dom(b)=\{b\}\cup\bigcap_{p\in pred(b)}Dom(p)$，入口仅自身，其余从全集起。最近严格支配者为 idom。若 $a$ 支配 $b$ 的某个前驱，却不严格支配 $b$，则 $b\in DF(a)$。静态单赋值 SSA 每次写用新版本，在定义的迭代支配边界放 $\phi$，按来路选值。}
+\Task{11 练习 10 页}{把下列程序改写成 SSA 形式}{输入 $y$。$x=10$，$x=x+y$。若 $x>10$ 则 $z=10$，否则 $z=20$。最后 $x=x+z$。}
+\A{$x_0=10,\ x_1=x_0+y_0$。判 $x_1>10$，真写 $z_0=10$，假写 $z_1=20$。汇合处 $z_2=\phi(z_0,z_1),\ x_2=x_1+z_2$。两支都没改 $x$，沿用 $x_1$。}
+
+}\SheetSep\SheetCol{6.75}{7.99}{%
+\Sect{12--13}{布尔可满足性与理论求解}
+\Know{SAT 与 CDCL}{子句内是或，子句间是且，负号表示否定。某项真就删整句，某项假就删该项。只剩一项必须令它真，空句表示冲突。按传播逆序，用原因子句消去相反文字，直到学习句只剩一个本层文字（第一 UIP）。回跳到其余文字中的最高层，单文字句回根层。}
+\Task{12 作业 49 页}{用 CDCL 画决策树，写出每次回溯学到的子句}{按编号从小到大决策，总是先试真。用唯一蕴含点策略，不做预处理。七个子句为\\
+$\{1,2\},\ \{2,3\},\ \{-1,-4,5\},\ \{-1,4,6\},\ \{-1,-5,6\},$\\
+$\{-1,4,-6\},\ \{-1,-5,-6\}$。}
+\A{决策树中 $\to$ 表示决策，$\Rightarrow$ 表示传播。第 3 句推 5，含 $-5$ 的两句再逼出 $6,-6$。}
+\par\hspace{1em}$\text{根}\ \begin{cases}
+1\ \begin{cases}
+\to2\to3\to4\Rightarrow5\Rightarrow6,-6 &\text{冲突一}\\
+\Rightarrow-5\Rightarrow-4\Rightarrow6,-6 &\text{冲突二}
+\end{cases}\\
+-1\Rightarrow2\qquad\text{满足}
+\end{cases}$
+\par 表中 $\pm6$ 代表一对子句。归结时消去相反的 6，合并其余文字。
+\Pair{.59}{\begin{ST}{lll}
+\B{冲突 / 消元}&\B{所用子句或传播}&\B{归结后}\\\hline
+一 / 消 6&$\{-1,-5,\pm6\}$&$\{-1,-5\}$\\
+回第 1 层&推 $-5,-4,6$&又冲突\\\hline
+二 / 消 6&$\{-1,4,\pm6\}$&$\{-1,4\}$\\
+接着消 4&$\{-1,-4,5\}$&$\{-1,5\}$\\
+接着消 5&$\{-1,-5\}$&$\{-1\}$\\
+回根层&推 $-1,2$&SAT\\
+\end{ST}}{\B{第一次}\enspace 5 在第 4 层，1 在第 1 层，学到 $\{-1,-5\}$，跳到 1 层，推出 $-5$，继而 $-4$。\\
+\B{第二次}\enspace 又逼出 $\pm6$。消 6、4、5 后只余 $\{-1\}$，回根。$1$ 假迫使 $2$ 真，全部子句满足。}
+\Know{SMT}{在布尔结构外还检查算术、数组等理论。未解释函数只保证同输入同输出。SAT 有模型，UNSAT 无解，unknown 表示未判定。超时不能推出无解。}
+\Task{13 例题 19--33 页}{下列三个等式能同时成立吗？}{在算术和未解释函数的组合理论下，$x=y,\ f(f(x)-f(y))=a,\ f(0)=a+2$。}
+\A{$x=y$ 推出 $f(x)=f(y)$，故差为 0。第二式得 $f(0)=a$，与第三式矛盾，UNSAT。}
+\Sect{14--16}{路径、反例与关系抽象}
+\Know{符号执行}{用符号表示输入。赋值替换当前表达式，真路加条件，假路加其否定。路径条件无解就剪枝。查违例时求解“前条件 $\land$ 路径条件 $\land$ 后条件的否定”。有解需代回原程序。}
+\Task{14 例题 3--13 页}{若输入 $y>0$，返回值是否一定大于 0？}{令初始 $x=a,y=b$。按以下顺序执行整数程序。
+\code{$y=y+10$\\
+if $(x>0)$ \{\enspace $x=x+10$\quad $z=x/5$\enspace \}\quad else \{\enspace $z=x/5+2$\quad $x=x+10$\enspace \}\\
+$z=z+y$\qquad return $z$}}
+\Pair{.48}{\begin{ST}{lll}
+\B{附加条件}&\B{加 $y$ 前的 $z$}&\B{反例}\\\hline
+$a>0$&$(a+10)/5$&无解\\
+$a\le0$&$a/5+2$&$(-65,1)$\\
+\end{ST}}{\A{两路都要求 $b>0,\ z+b+10\le0$。假路先算 $z$，此时 $x$ 仍为 $a$。代 $a=-65,b=1$，得 $z=-13+2=-11$，再加 $11$ 返回 0。故不成立。}}
+\Know{符号抽象}{从空结果开始，让求解器找一对输入输出，使真实输出落在当前结果之外。把这次输出并入所有能覆盖该输入的格，直到没有反例。}
+\Task{15 作业 27 页}{逐步求最佳符号摘要，每一步给出反例}{整数不溢出。函数 abs$(x,y)$ 在 $x>y$ 时返回 $x-y$，否则返回 $y-x$。抽象域为 $\bot$、非负 $N$、负 $M$、任意 $T$。写出 result 从全 $\bot$ 到稳定的过程。}
+\A{每列固定 $x$，格内三个位置依次对应 $y=N,M,T$。点代表 $\bot$。}
+\Pair{.54}{\par\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}\hline
+\B{反例 $(x,y)\to r$}&$x=N$&$x=M$&$x=T$\\\hline
+$(1,1)\to0$&$N{\cdot}N$&$\cdot\cdot\cdot$&$N{\cdot}N$\\
+$(0,-1)\to1$&$NNN$&$\cdot\cdot\cdot$&$NNN$\\
+$(-1,0)\to1$&$NNN$&$N{\cdot}N$&$NNN$\\
+$(-2,-1)\to1$&$NNN$&$NNN$&$NNN$\\\hline
+\end{tabular*}}{首例覆盖 $NN,NT,TN,TT$ 四格，都添 $N$。再补两种异号和同负。两条分支均不可能返回负数，故停止。输入含 $\bot$ 的格保持空。}
+\Know{关系域}{区间只记各变量范围。八边形还能记 $\pm x\pm y\le c$。闭包是在不改变可行解的前提下，把隐含的界也推出来。}
+\Task{16 例题 18 页}{求实数八边形闭包后的八个最紧边界}{已知 $x\ge0,\ y\le2,\ x+y\le3,\ x-y\le0$，其余方向均无界。}
+\Pair{.50}{\begin{ST}{lcc}
+\B{例 18 页}&\B{合并原约束}&\B{实数闭包后}\\\hline
+$x$&$[0,+\infty)$&$[0,3/2]$\\
+$y$&$(-\infty,2]$&$[0,2]$\\
+$x+y$&$(-\infty,3]$&$[0,3]$\\
+$x-y$&$(-\infty,0]$&$[-2,0]$\\
+\end{ST}}{\A{$0\le x\le y$ 故 $y\ge0$。后两式相加得 $2x\le3$。又 $x-y\ge0-2=-2$，$x+y\ge0$。用 $(0,0),(0,2),(1.5,1.5)$ 可验证各界能取到。}}
+\Sect{17--18}{枚举合成与缺陷定位}
+\Know{枚举与剪枝}{按语法树节点数从小到大生成候选。部分程序含未填子树 $\square$。若任何填法都过不了某一条样例，可剪掉整棵子树。}
+\Task{17 例题 23--24 页}{能否剪去 $\mathrm{ite}(\square,x+1,x)$？}{给定测试 max2$(1,3)=3$。$\mathrm{ite}$ 按条件真假选第二或第三项，空位可填布尔条件。}
+\A{代入 $x=1,y=3$，两种输出只有 2 或 1，均不可能等于 3。故能剪。}
+\Know{覆盖谱}{先分失败 $F$ 和通过 $P$ 两组。$e_f,n_f$ 是失败中执行、未执行该块的次数，$e_p,n_p$ 是通过中对应次数。分数越高越先查，不能据此断言有错。}
+\Task{18 例题 23--24 页}{按五种公式给程序块算可疑度，先查谁？}{测试 15、16、17 通过，18 失败。按此顺序，1 表示执行，0 表示未执行。D* 指数取 2。\\
+\B{块 1} 1111\qquad \B{块 2} 1000\qquad \B{块 3} 0111\qquad \B{块 4} 0110\qquad \B{块 5} 0110}
+\A{$F=1,P=3$。四数依次写 $e_f,n_f,e_p,n_p$。Ochiai $O=e_f/\sqrt{F(e_f+e_p)}$，Jaccard $J=e_f/(F+e_p)$，Tarantula $T=(e_f/F)/(e_f/F+e_p/P)$，D* $=e_f^2/(n_f+e_p)$。Naish1 若 $n_f>0$ 取 $-1$，否则取 $n_p$。}
+\Pair{.64}{\begin{ST}{lccccccc}
+块&覆盖&四数&O&J&T&D$^2$&N\\\hline
+1&1111&1030&$.5$&$.25$&$.5$&$1/3$&0\\
+2&1000&0112&0&0&0&0&$-1$\\
+3&0111&1021&$1/\sqrt3$&$1/3$&$.6$&$.5$&1\\
+4,5&0110&0121&0&0&0&0&$-1$\\
+\end{ST}}{块 3 覆盖两过一败，$O=1/\sqrt{1(1+2)}$，$T=1/(1+2/3)=0.6$。五式均排块 3 第一。}
+
+}
+\end{document}

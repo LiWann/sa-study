@@ -6,7 +6,7 @@
 @media(max-width:780px){header,main{padding:14px}main{display:block}aside{position:static;margin-bottom:14px;display:grid;grid-template-columns:1fr 107px;gap:8px;max-height:none}nav{grid-column:1/-1;max-height:225px}#filter{grid-column:1/-1}#count{align-self:center}.tog{display:inline-block}nav:not(.show){display:none}article{padding:19px 15px}h1{font-size:17px}header small{display:none}h2{font-size:21px}header a{font-size:13px}li{padding-left:30px}td,th{padding:4px}button,input,select{min-height:44px}select,input{font-size:16px}}
 @media print{body{background:white;color:black}aside,header,.paging,#notice{display:none}main,section,article{display:block;padding:0;border:0}article[hidden]{display:none}pre,table,li,.tip,.issue,.flow{break-inside:avoid}h2,h3{break-after:avoid}}
 </style>
-<header><div><h1>软件分析　/　原题分步详解</h1><small>01–06 讲逐步推导　·　07–18 讲按原题查解法</small></div><a href="split-sheet.pdf?v=class1229" id="paper">双面 A4 ↗</a></header>
+<header><div><h1>软件分析　/　原题分步详解</h1><small>01–06 讲逐步推导　·　07–18 讲按原题查解法</small></div><a href="study-sheet.pdf?v=core1229" id="paper">双面 A4 ↗</a></header>
 <main><aside>
 <select id="unit" aria-label="选择讲次"><option value="">全部 18 讲</option><option value="1">01　近似与可判定性</option><option value="2">02　程序表示与控制流图</option><option value="3">03　四种数据流分析</option><option value="4">04　单调框架与条件反推</option><option value="5">05　区间、加宽与变窄</option><option value="6">06　抽象解释与 Datalog</option><option value="7">07　过程间分析</option><option value="8">08　函数摘要</option><option value="9">09　指针分析</option><option value="10">10　字段与调用图</option><option value="11">11　SSA 与支配关系</option><option value="12">12　SAT 与 CDCL</option><option value="13">13　SMT 与理论求解</option><option value="14">14　符号执行</option><option value="15">15　符号抽象</option><option value="16">16　关系抽象</option><option value="17">17　枚举合成</option><option value="18">18　缺陷定位</option></select>
 <select id="kind" aria-label="题目类别"><option value="">全部题型</option><option>作业</option><option>例题</option><option>练习</option><option>概念</option><option>选读</option></select>
@@ -220,7 +220,7 @@ end
 <div class="paging"><button id="prev">← 上一题</button><button id="next">下一题 →</button></div></section></main>
 <script>
 const id=x=>document.getElementById(x),all=[...document.querySelectorAll('article')],nav=id('list'),u=id('unit'),k=id('kind'),f=id('filter'),tog=document.querySelector('.tog')
-if(location.protocol==='file:')id('paper').href='https://liwann.github.io/sa-study/split-sheet.pdf?v=class1229'
+if(location.protocol==='file:')id('paper').href='https://liwann.github.io/sa-study/study-sheet.pdf?v=core1229'
 const active=()=>id(location.hash.slice(1))?.matches('article')?id(location.hash.slice(1)):id('q3-7')
 let current=active(),visible=[]
 function choose(x){if(!x)return;current=x;history.replaceState(null,'','#'+x.id);paint();closeMenu();window.scrollTo(0,0)}
